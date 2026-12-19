@@ -84,7 +84,7 @@ The following steps are identical on all supported platforms.
 
    NOTE: ``-D`` followed by ``CMAKE_INSTALL_PREFIX`` sets the absolute path of the installation directory, which should be the one chosen in step 1.
 
-   This step downloads the prebuilt library from the GitHub release and verifies it against the release's GPG-signed checksums, which requires ``gpg``. It comes with Ubuntu. See [RELEASING.md](RELEASING.md#automatic-verification-at-build-time) for details.
+   This step downloads the prebuilt library from the GitHub release and verifies it against the checked-in checksum. To also verify it against the release's GPG-signed checksums, add ``-DFLEXIV_DRDK_VERIFY_SIGNATURE=ON``, which requires ``gpg``. See [RELEASING.md](RELEASING.md#automatic-verification-at-build-time) for details.
 
 4. Install ``flexiv_drdk`` C++ library to ``CMAKE_INSTALL_PREFIX`` path, which may or may not be globally discoverable by CMake depending on the location:
 

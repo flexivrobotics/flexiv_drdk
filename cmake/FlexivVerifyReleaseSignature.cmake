@@ -1,4 +1,4 @@
-# Verify downloaded RDK release assets against the release's signed checksum list.
+# Verify downloaded release assets against the release's signed checksum list.
 #
 # Every release publishes SHA256SUMS (sha256sum format) and SHA256SUMS.asc, a detached ASCII-armored
 # GPG signature of it made with the Flexiv RDK release signing key (see RELEASING.md). This function
@@ -37,7 +37,7 @@ function(flexiv_verify_release_signature)
     find_program(GPG_EXECUTABLE NAMES gpg gpg2)
     if(NOT GPG_EXECUTABLE)
         message(FATAL_ERROR "Release signature verification is enabled, but gpg was not found. "
-                            "Install GnuPG, or configure with -DFLEXIV_RDK_VERIFY_SIGNATURE=OFF to "
+                            "Install GnuPG, or configure with -DFLEXIV_DRDK_VERIFY_SIGNATURE=OFF to "
                             "check the library against the checked-in lib/*.sha256 only.")
     endif()
 
