@@ -13,6 +13,10 @@ Flexiv DRDK (Dual Robot Development Kit) is built on top of Flexiv RDK, with add
 
 **IMPORTANT**: You might need to turn off your computer's firewall or whitelist the DRDK programs to be able to establish connection with the robot.
 
+## Security
+
+Robots running software v3.12 or later offer secure connection: once it is enabled on a robot and the client credentials exported from it are passed to `RobotPair` through its `credentials_dirs` argument, the communication between DRDK and that robot is authenticated and encrypted. Secure connection is set up per robot, so each robot of the pair takes its own credentials folder. It is off by default, and without it the communication is neither authenticated nor encrypted, so the robots and the computer running DRDK must then be connected through an isolated network. Keep the robot network isolated in either case. See the [Deployment security](https://github.com/flexivrobotics/flexiv_rdk/blob/v1.10/SECURITY.md#deployment-security) section of Flexiv RDK's security policy for how to set up secure connection and for deployment guidance. Please report a suspected vulnerability privately to **security@flexiv.com**, not in a public GitHub issue.
+
 ## Quick Start - Python
 
 ### Install the Python package
