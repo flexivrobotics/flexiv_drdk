@@ -20,11 +20,9 @@ using namespace flexiv;
 void PrintHelp()
 {
     // clang-format off
-    std::cout << "Required arguments: [left_robot_sn] [right_robot_sn] [left_robot_urdf] [right_robot_urdf]" << std::endl;
+    std::cout << "Required arguments: [left_robot_sn] [right_robot_sn]" << std::endl;
     std::cout << "    left_robot_sn: Serial number of the left robot to connect. Remove any space, e.g. Rizon4s-100001" << std::endl;
     std::cout << "    right_robot_sn: Serial number of the right robot to connect. Remove any space, e.g. Rizon4s-100002" << std::endl;
-    std::cout << "    left_robot_urdf: Absolute path to the URDF of the left robot" << std::endl;
-    std::cout << "    right_robot_urdf: Absolute path to the URDF of the right robot" << std::endl;
     std::cout << "Optional arguments: None" << std::endl;
     std::cout << std::endl;
     // clang-format on
@@ -35,7 +33,7 @@ int main(int argc, char* argv[])
     // Program Setup
     // =============================================================================================
     // Parse parameters
-    if (argc < 5 || rdk::utility::ProgramArgsExistAny(argc, argv, {"-h", "--help"})) {
+    if (argc < 3 || rdk::utility::ProgramArgsExistAny(argc, argv, {"-h", "--help"})) {
         PrintHelp();
         return 1;
     }
@@ -43,10 +41,6 @@ int main(int argc, char* argv[])
     // Serial numbers of the left and right robot respectively
     std::string left_robot_sn = argv[1];
     std::string right_robot_sn = argv[2];
-
-    // URDF paths of the left and right robot respectively
-    std::string left_robot_urdf = argv[3];
-    std::string right_robot_urdf = argv[4];
 
     // Print description
     std::cout << ">>> Tutorial description <<<\nThis tutorial shows how to use the self collision "
@@ -56,7 +50,7 @@ int main(int argc, char* argv[])
     try {
         // DRDK Initialization
         // =========================================================================================
-        // Translation in world of the left and robot
+        // Translation in world of the left and right robot respectively
         std::array<double, 3> left_trans_in_world = {0, 0.3, 0};
         std::array<double, 3> right_trans_in_world = {0, -0.3, 0};
 
@@ -64,10 +58,36 @@ int main(int argc, char* argv[])
         drdk::RobotPair robot_pair(
             {left_robot_sn, right_robot_sn}, {left_trans_in_world, right_trans_in_world});
 
+        // Clear fault on the connected robots if any
+        if (robot_pair.fault()) {
+            std::cerr << "[warn] Fault occurred on one of the connected robots, trying to clear ..."
+                      << std::endl;
+            // Try to clear the fault for both robots
+            auto result = robot_pair.ClearFault();
+            // If fault is not cleared on both robots
+            if (!(result.first && result.second)) {
+                std::cerr << "[error] Fault cannot be cleared, exiting ..." << std::endl;
+                return 1;
+            }
+            std::cout << "Fault on the connected robot is cleared" << std::endl;
+        }
+
+        // Enable the pair of robots, make sure the E-stop is released before enabling
+        std::cout << "Enabling robots ..." << std::endl;
+        robot_pair.Enable();
+
+        // Wait for both robots to become operational
+        while (!robot_pair.operational()) {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+        std::cout << "Both robots are now operational" << std::endl;
+
         // Self Collision Monitor
         // =========================================================================================
-        // Instantiate self collision monitor interface
-        drdk::SelfCollisionMonitor coll_monitor(robot_pair, {left_robot_urdf, right_robot_urdf});
+        // Instantiate self collision monitor interface. The collision geometry of both robots is
+        // obtained from the robots themselves. Links that should not be checked, if any, can be
+        // given as the second argument.
+        drdk::SelfCollisionMonitor coll_monitor(robot_pair);
 
         // Use 10 cm safety distance, leaving some buffer for the robots to decelerate
         coll_monitor.SetMinDistance(0.1);

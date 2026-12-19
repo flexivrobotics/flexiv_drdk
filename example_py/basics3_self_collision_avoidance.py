@@ -29,14 +29,6 @@ def main():
         "right_robot_sn",
         help="Serial number of the right robot to connect. Remove any space, e.g. Rizon4s-100002",
     )
-    argparser.add_argument(
-        "left_robot_urdf",
-        help="Absolute path to the URDF of the left robot",
-    )
-    argparser.add_argument(
-        "right_robot_urdf",
-        help="Absolute path to the URDF of the right robot",
-    )
     args = argparser.parse_args()
 
     # Define alias
@@ -52,7 +44,7 @@ def main():
     try:
         # DRDK Initialization
         # ==========================================================================================
-        # Translation in world of the left and robot
+        # Translation in world of the left and right robot respectively
         left_trans_in_world = [0, 0.3, 0]
         right_trans_in_world = [0, -0.3, 0]
 
@@ -62,12 +54,32 @@ def main():
             [left_trans_in_world, right_trans_in_world],
         )
 
+        # Clear fault on the connected robots if any
+        if robot_pair.fault():
+            logger.warning("Fault occurred on the connected robot, trying to clear ...")
+            # Try to clear the fault on both robots
+            result = robot_pair.ClearFault()
+            # If fault is not cleared on both robots
+            if not (result[0] and result[1]):
+                logger.error("Fault cannot be cleared, exiting ...")
+                return 1
+            logger.info("Fault on the connected robot is cleared")
+
+        # Enable the pair of robots, make sure the E-stop is released before enabling
+        logger.info("Enabling robots ...")
+        robot_pair.Enable()
+
+        # Wait for both robots to become operational
+        while not robot_pair.operational():
+            time.sleep(1)
+        logger.info("Both robots are now operational")
+
         # Self Collision Monitor
         # ==========================================================================================
-        # Instantiate self collision monitor interface
-        coll_monitor = flexivdrdk.SelfCollisionMonitor(
-            robot_pair, [args.left_robot_urdf, args.right_robot_urdf]
-        )
+        # Instantiate self collision monitor interface. The collision geometry of both robots is
+        # obtained from the robots themselves. Links that should not be checked, if any, can be
+        # given as skipped_links.
+        coll_monitor = flexivdrdk.SelfCollisionMonitor(robot_pair)
 
         # Use 10 cm safety distance, leaving some buffer for the robots to decelerate
         coll_monitor.SetMinDistance(0.1)
