@@ -17,6 +17,8 @@ Flexiv DRDK (Dual Robot Development Kit) is built on top of Flexiv RDK, with add
 
 Robots running software v3.12 or later offer secure connection: once it is enabled on a robot and the client credentials exported from it are passed to `RobotPair` through its `credentials_dirs` argument, the communication between DRDK and that robot is authenticated and encrypted. Secure connection is set up per robot, so each robot of the pair takes its own credentials folder. It is off by default, and without it the communication is neither authenticated nor encrypted, so the robots and the computer running DRDK must then be connected through an isolated network. Keep the robot network isolated in either case. See the [Deployment security](https://github.com/flexivrobotics/flexiv_rdk/blob/v1.10/SECURITY.md#deployment-security) section of Flexiv RDK's security policy for how to set up secure connection and for deployment guidance. Please report a suspected vulnerability privately to **security@flexiv.com**, not in a public GitHub issue.
 
+DRDK releases are signed with the Flexiv RDK release signing key (fingerprint `22E4F4B0C4FD48BCB2C45023D263875A7A675616`, public key in [cmake/flexiv_release_key.asc](cmake/flexiv_release_key.asc)). See [RELEASING.md](RELEASING.md#verifying-a-release) for how to verify a release.
+
 ## Quick Start - Python
 
 ### Install the Python package
@@ -81,6 +83,8 @@ The following steps are identical on all supported platforms.
        cmake .. -DCMAKE_INSTALL_PREFIX=~/drdk_install -DCMAKE_PREFIX_PATH=~/drdk_install
 
    NOTE: ``-D`` followed by ``CMAKE_INSTALL_PREFIX`` sets the absolute path of the installation directory, which should be the one chosen in step 1.
+
+   This step downloads the prebuilt library from the GitHub release and verifies it against the release's GPG-signed checksums, which requires ``gpg``. It comes with Ubuntu. See [RELEASING.md](RELEASING.md#automatic-verification-at-build-time) for details.
 
 4. Install ``flexiv_drdk`` C++ library to ``CMAKE_INSTALL_PREFIX`` path, which may or may not be globally discoverable by CMake depending on the location:
 
